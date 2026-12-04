@@ -1,0 +1,15 @@
+{
+  "name": "Jorradas",
+  "short_name": "Jorradas",
+  "description": "Chamar a galera pra jogar, agenda, mini games e notícias.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

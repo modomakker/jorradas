@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d17">
+  <title>Jorradas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav">
+    <div class="brand">JORRADAS</div>
+    <button data-tab="chamar" class="on"><i data-icon="siren"></i><b>Chamar</b></button>
+    <button data-tab="agenda"><i data-icon="calendar"></i><b>Agenda</b></button>
+    <button data-tab="jogos"><i data-icon="gamepad"></i><b>Jogos</b></button>
+    <button data-tab="noticias"><i data-icon="news"></i><b>Notícias</b></button>
+    <button data-tab="ajustes"><i data-icon="gear"></i><b>Ajustes</b></button>
+  </nav>
+
+  <header id="hud">
+    <span class="logo">JORRADAS</span>
+    <span class="hud-me"><i id="hud-avatar"></i><b id="hud-nick"></b></span>
+    <span class="hud-hearts" id="hud-hearts" role="img" aria-label="Avisos da chamada"></span>
+    <span class="hud-in" title="Confirmados na última chamada"><i class="dot"></i><b id="hud-in">0</b> dentro</span>
+    <span class="hud-energy" id="hud-energy" role="img" aria-label="Recarga do botão"></span>
+  </header>
+
+  <main>
+    <!-- CHAMAR -->
+    <section class="tab" id="tab-chamar">
+      <h1>Bora jogar?</h1>
+      <p class="muted">Aperte o botão e todo mundo recebe o aviso 3 vezes seguidas.</p>
+      <div class="panic-wrap" id="panic-wrap">
+        <div class="panic-base">
+          <button id="panic" class="panic" aria-label="Chamar todo mundo para jogar">BORA<br>JOGAR</button>
+        </div>
+        <p id="panic-status" class="muted center" aria-live="polite">&nbsp;</p>
+      </div>
+      <div class="row">
+        <label>Jogo
+          <input id="call-game" list="games-list" value="Fortnite" maxlength="30">
+          <datalist id="games-list">
+            <option>Fortnite</option><option>Rocket League</option><option>Minecraft</option><option>Valorant</option>
+          </datalist>
+        </label>
+        <label>Quando
+          <select id="call-when">
+            <option value="agora">Agora</option>
+            <option value="em 15 min">Em 15 min</option>
+            <option value="em 30 min">Em 30 min</option>
+            <option value="em 1 hora">Em 1 hora</option>
+            <option value="hoje à noite">Hoje à noite</option>
+          </select>
+        </label>
+      </div>
+      <label>Recado (opcional)
+        <input id="call-note" maxlength="80" placeholder="Ex.: falta 1 pro squad">
+      </label>
+
+      <div class="card panel">
+        <h2>Quem vem?</h2>
+        <p id="roster-call" class="muted"></p>
+        <ul id="roster" class="roster"></ul>
+        <div class="reply-bar">
+          <button class="btn ok" data-reply="yes">Tô dentro</button>
+          <button class="btn warn" data-reply="later">Daqui a pouco</button>
+          <button class="btn no" data-reply="no">Hoje não</button>
+        </div>
+      </div>
+
+      <h2>Últimas 12 horas</h2>
+      <ul id="feed" class="feed"><li class="muted">Carregando…</li></ul>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="tab" id="tab-agenda" hidden>
+      <h1>Agenda</h1>
+      <p id="sync-note" class="note" hidden></p>
+      <div class="cal card">
+        <div class="cal-head">
+          <button id="cal-prev" class="btn sm" aria-label="Mês anterior">‹</button>
+          <b id="cal-title"></b>
+          <button id="cal-next" class="btn sm" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="cal-week"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+        <div id="cal-grid" class="cal-grid"></div>
+      </div>
+      <details id="ev-details" class="card">
+        <summary>＋ Novo evento</summary>
+        <form id="ev-form">
+          <label>O quê<input name="title" required maxlength="60" placeholder="Ex.: Cinema"></label>
+          <div class="row">
+            <label>Data<input name="date" type="date" required></label>
+            <label>Hora<input name="time" type="time"></label>
+          </div>
+          <label>Onde<input name="place" maxlength="60" placeholder="Ex.: Shopping"></label>
+          <button class="btn primary">Salvar evento</button>
+        </form>
+      </details>
+      <h2>Próximos eventos</h2>
+      <div id="ev-list"></div>
+    </section>
+
+    <!-- JOGOS -->
+    <section class="tab" id="tab-jogos" hidden>
+      <div id="lobby">
+        <h1>Mini games</h1>
+        <div class="card room">
+          <h2>Sala multiplayer</h2>
+          <p id="room-status" class="muted">Crie uma sala e passe o código para o amigo, ou entre com o código dele.</p>
+          <div id="room-code" class="room-code" hidden></div>
+          <div class="row" id="room-actions">
+            <button id="room-create" class="btn primary">Criar sala</button>
+            <div class="join">
+              <input id="room-input" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" aria-label="Código da sala">
+              <button id="room-join" class="btn">Entrar</button>
+            </div>
+          </div>
+          <button id="room-leave" class="btn sm" hidden>Sair da sala</button>
+        </div>
+        <div class="games">
+          <div class="card game">
+            <div class="g-ico" data-icon="rebate"></div><b>Rebate</b>
+            <p class="muted">Rebata a bola. Primeiro a fazer 7 vence.</p>
+            <div class="g-btns">
+              <button class="btn" data-game="rebate" data-mode="solo">vs CPU</button>
+              <button class="btn primary" data-game="rebate" data-mode="online">Na sala</button>
+            </div>
+          </div>
+          <div class="card game">
+            <div class="g-ico" data-icon="velha"></div><b>Jogo da velha</b>
+            <p class="muted">Clássico, rápido para esperar o revive.</p>
+            <div class="g-btns">
+              <button class="btn" data-game="velha" data-mode="local">Mesmo aparelho</button>
+              <button class="btn primary" data-game="velha" data-mode="online">Na sala</button>
+            </div>
+          </div>
+          <div class="card game">
+            <div class="g-ico" data-icon="cobrinha"></div><b>Cobrinha</b>
+            <p class="muted">Solo. Deslize o dedo ou use as setas.</p>
+            <div class="g-btns">
+              <button class="btn" data-game="cobrinha" data-mode="solo">Jogar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="stage" hidden></div>
+    </section>
+
+    <!-- NOTÍCIAS -->
+    <section class="tab" id="tab-noticias" hidden>
+      <h1>Notícias do Fortnite</h1>
+      <div id="news" class="news"></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="tab" id="tab-ajustes" hidden>
+      <h1>Ajustes</h1>
+      <div class="card">
+        <label>Seu apelido
+          <input id="nick-input" maxlength="20">
+        </label>
+        <button id="nick-save" class="btn primary">Salvar</button>
+      </div>
+      <div class="card">
+        <b>Receber o aviso com o app fechado</b>
+        <ol class="steps">
+          <li>Instale o app <b>ntfy</b> (Play Store ou App Store).</li>
+          <li>No ntfy, toque em <b>+</b> e assine o tópico abaixo.</li>
+          <li>Não silencie o ntfy. No Android dá para escolher um som só para ele.</li>
+        </ol>
+        <div class="topic"><code id="topic-name"></code><button id="topic-copy" class="btn sm">Copiar</button></div>
+      </div>
+      <div class="card">
+        <b>Com o Jorradas aberto</b>
+        <p class="muted">Toca a sirene própria do app e mostra o alerta na tela.</p>
+        <div class="row">
+          <button id="notif-enable" class="btn">Ativar notificações do navegador</button>
+          <button id="siren-test" class="btn">Testar sirene</button>
+        </div>
+        <p id="notif-status" class="muted"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alerta de chamada -->
+  <div id="alarm" class="alarm" hidden>
+    <div class="alarm-box">
+      <div class="alarm-ico" data-icon="siren"></div>
+      <h2 id="alarm-title">BORA JOGAR!</h2>
+      <p id="alarm-msg"></p>
+      <button class="btn ok big" data-reply="yes">Tô dentro</button>
+      <button class="btn warn big" data-reply="later">Daqui a pouco</button>
+      <button class="btn no big" data-reply="no">Hoje não</button>
+      <button id="alarm-close" class="btn sm">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Apelido (primeiro acesso) -->
+  <dialog id="nick-dialog">
+    <form method="dialog" id="nick-form">
+      <h2>Como te chamam?</h2>
+      <p class="muted">Seu apelido aparece nas chamadas e na agenda.</p>
+      <input id="nick-first" maxlength="20" required placeholder="Apelido" aria-label="Apelido">
+      <button class="btn primary">Entrar</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/pixel.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/games.js" defer></script>
+</body>
+</html>
